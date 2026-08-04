@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Scoundrel — Premium Tabletop Edition</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- BACKGROUND AUDIO ELEMENT -->
+    <audio id="bg-music" loop>
+        <source src="False_Sympathy_(No_Mercy).mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- MAIN MENU VIEW -->
+    <div class="app-container" id="main-menu-container" style="justify-content: center; align-items: center;">
+        <div class="modal-card" style="max-width: 360px; width: 100%; padding: 32px 24px;">
+            <h1 style="font-size: 1.8rem; margin-bottom: 4px;">SCOUNDREL</h1>
+            <p style="margin-bottom: 24px; font-size: 0.8rem;">Premium Tabletop Edition</p>
+            <div class="modal-btn-stack">
+                <button class="primary" onclick="startPlay()" style="padding: 14px; font-size: 1rem;">▶ Play Game</button>
+                <button id="btn-music-toggle" onclick="toggleMusic()" style="padding: 12px;">🎵 Music: ON</button>
+                <button onclick="openProfileModal()" style="padding: 12px;">👤 Profile & Stats</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAME CONTAINER -->
+    <div class="app-container" id="game-container" style="display: none;">
+        <header>
+            <div class="header-title-group">
+                <button class="danger" onclick="returnToMainMenu()" title="Return to Main Menu" style="padding: 0; font-size: 0.8rem; border-radius: 6px; width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; font-weight: 900;">✕</button>
+                <h1>SCOUNDREL</h1>
+            </div>
+            <div class="system-actions">
+                <button onclick="saveGame()" style="padding:5px 11px;font-size:0.72rem;border-radius:8px;">Save</button>
+                <button onclick="loadGame()" style="padding:5px 11px;font-size:0.72rem;border-radius:8px;">Load</button>
+            </div>
+        </header>
+
+        <div class="hud-strip">
+            <div class="hud-cell">
+                <span class="hud-label">Floor</span>
+                <span class="hud-value floor-v" id="display-floor">1/7</span>
+            </div>
+            <div class="hud-sep"></div>
+            <div class="hud-cell">
+                <span class="hud-label">Score</span>
+                <span class="hud-value score-v" id="display-score">0</span>
+            </div>
+            <div class="hud-sep"></div>
+            <div class="timer-bar-wrap">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span class="hud-label">Time</span>
+                    <span class="hud-value timer-v" id="display-timer">60s</span>
+                </div>
+                <div class="timer-bar-track">
+                    <div class="timer-bar-fill" id="timer-bar" style="width:100%"></div>
+                </div>
+            </div>
+            <div class="hud-sep"></div>
+            <div class="hud-cell">
+                <span class="hud-label">Best</span>
+                <span class="hud-value best-v" id="display-best">0</span>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="stat-card">
+                <span class="stat-label">Health Status</span>
+                <span class="stat-value hp" id="display-hp">20/20</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-label">Weapon Asset</span>
+                <span class="stat-value wpn" id="display-weapon">None</span>
+                <div class="stat-value dur" id="display-durability">N/A</div>
+            </div>
+        </div>
+
+        <div class="dungeon-floor">
+            <div class="section-title">
+                <span id="display-archetype">Dungeon Generation</span>
+                <span id="display-progress">Resolved: 0/3</span>
+            </div>
+            <div class="room-grid" id="room-deck-slots"></div>
+        </div>
+
+        <div class="action-bar">
+            <button class="danger" id="btn-flee" onclick="fleeRoom()">Flee Room</button>
+            <button class="primary" id="btn-advance" onclick="advanceRoom()" disabled>Next Room</button>
+        </div>
+
+        <div class="ticker-box" id="ticker-console">
+            <div class="ticker-line" style="color:var(--color-gold);">Dungeon crawl initialized. Simulation ready.</div>
+        </div>
+    </div>
+
+    <!-- PROFILE MODAL -->
+    <div class="overlay" id="profile-modal">
+        <div class="modal-card">
+            <h2>Operative Profile</h2>
+            <p>Customize your name and view career statistics stored locally.</p>
+            <div style="margin-bottom: 16px; text-align: left;">
+                <label style="font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; display: block; margin-bottom: 6px;">Operative Name</label>
+                <input type="text" id="profile-name-input" maxlength="16" style="width: 100%; background: #0a0a0f; border: 1px solid #33334c; color: var(--text-main); padding: 10px; border-radius: 8px; font-size: 1rem; font-weight: 700; text-align: center;" />
+            </div>
+            <div class="dashboard" style="margin-bottom: 16px; grid-template-columns: repeat(2, 1fr);">
+                <div class="stat-card">
+                    <span class="stat-label">Highest Score</span>
+                    <span class="stat-value" id="profile-stat-score" style="color: var(--color-potion);">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Best Floor</span>
+                    <span class="stat-value" id="profile-stat-floor" style="color: var(--color-gold);">0</span>
+                </div>
+            </div>
+            <div class="modal-btn-stack">
+                <button class="primary" onclick="saveAndCloseProfile()">Save & Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ENCOUNTER MODAL -->
+    <div class="overlay" id="action-modal">
+        <div class="modal-card">
+            <h2 id="modal-title">Encounter Phase</h2>
+            <p id="modal-desc">Select operational combat profile.</p>
+            <div class="modal-btn-stack" id="modal-options-wrapper"></div>
+        </div>
+    </div>
+
+    <!-- GAMEOVER OVERLAY -->
+    <div id="gameover-overlay">
+        <canvas class="particles-canvas" id="particles-canvas"></canvas>
+        <div class="gameover-card" id="gameover-card">
+            <span class="go-skull" id="go-skull">💀</span>
+            <div class="go-title death" id="go-title">GAME OVER</div>
+            <div class="go-reason" id="go-reason">Your health reached zero.</div>
+            <div class="new-best-badge" id="new-best-badge">✦ NEW BEST ✦</div>
+            <div class="go-stats">
+                <div class="go-stat" id="go-stat-0">
+                    <div class="go-stat-label">Score</div>
+                    <div class="go-stat-val s" id="go-score">0</div>
+                </div>
+                <div class="go-stat" id="go-stat-1">
+                    <div class="go-stat-label">HP Left</div>
+                    <div class="go-stat-val h" id="go-hp">0</div>
+                </div>
+                <div class="go-stat" id="go-stat-2">
+                    <div class="go-stat-label">Best</div>
+                    <div class="go-stat-val b" id="go-best">0</div>
+                </div>
+            </div>
+            <div class="go-btns">
+                <button class="primary" onclick="restartFromGameOver()">⟳ Restart Game</button>
+            </div>
+        </div>
+    </div>
+
+<script src="game.js"></script>
+</body>
+</html>
